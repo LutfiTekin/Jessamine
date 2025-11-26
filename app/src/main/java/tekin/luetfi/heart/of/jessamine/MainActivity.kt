@@ -1,8 +1,15 @@
 package tekin.luetfi.heart.of.jessamine
 
 import android.Manifest
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.le.BluetoothLeScanner
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanResult
+import android.bluetooth.le.ScanSettings
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -48,6 +55,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         applyFeatures()
+        val bluetoothAdapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
+        val bluetoothLeScanner: BluetoothLeScanner? = bluetoothAdapter?.bluetoothLeScanner
+        val settings = ScanSettings.Builder()
+            .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+            .build()
+
+        //bluetoothLeScanner?.startScan(null, settings, leScanCallback)
+
 
         setContent {
             JessamineTheme {
@@ -67,6 +82,58 @@ class MainActivity : ComponentActivity() {
                         EchoesScreen(modifier = Modifier.fillMaxSize())
                 }
             }
+        }
+    }
+
+    private var nearestDevice: BluetoothDevice? = null
+    private var nearestRssi: Int = Int.MIN_VALUE
+
+    private val leScanCallback = object : ScanCallback() {
+        override fun onScanResult(callbackType: Int, result: ScanResult) {
+            val device = result.device
+            val name = result.scanRecord?.deviceName ?: device.name ?: "Unknown"
+            val address = device.address
+            val rssi = result.rssi
+
+            // Update nearest device if stronger signal
+            if (rssi > nearestRssi) {
+                nearestRssi = rssi
+                nearestDevice = device
+
+                Toast.makeText(
+                    this@MainActivity,
+                    "Nearest so far: $name [$address], RSSI: $rssi",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        override fun onBatchScanResults(results: MutableList<ScanResult>) {
+            results.forEach { result ->
+                val device = result.device
+                val name = result.scanRecord?.deviceName ?: device.name ?: "Unknown"
+                val address = device.address
+                val rssi = result.rssi
+
+                if (rssi > nearestRssi) {
+                    nearestRssi = rssi
+                    nearestDevice = device
+
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Nearest so far (batch): $name [$address], RSSI: $rssi",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+
+        override fun onScanFailed(errorCode: Int) {
+            Toast.makeText(
+                this@MainActivity,
+                "Scan failed with error: $errorCode",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
