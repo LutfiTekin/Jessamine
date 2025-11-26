@@ -27,15 +27,12 @@ class GetLocationLoreUseCase @Inject constructor(
 ) {
 
     suspend operator fun invoke(coordinates: Coordinates) {
-        processPlaceInformation {
-            resolvePlace(coordinates)
-        }
+        val place = resolvePlace(coordinates)
+        processPlaceInformation(place)
     }
 
     suspend operator fun invoke(place: Place){
-        processPlaceInformation {
-            place
-        }
+        processPlaceInformation(place)
     }
 
     private suspend fun resolvePlace(coordinates: Coordinates): Place {
@@ -45,9 +42,8 @@ class GetLocationLoreUseCase @Inject constructor(
         } else place
     }
 
-    private suspend fun processPlaceInformation(loadedPlace: suspend () -> Place){
+    private suspend fun processPlaceInformation(place: Place){
         try {
-            val place = loadedPlace()
             if (cacheHit(place)) {
                 return
             }
