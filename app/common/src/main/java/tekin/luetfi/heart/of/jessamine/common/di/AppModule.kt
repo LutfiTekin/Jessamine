@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import tekin.luetfi.simple.map.currentLocation
 import tekin.luetfi.simple.map.data.model.Coordinates
 import tekin.luetfi.simple.map.hasLocationPermission
+import tekin.luetfi.simple.map.hasShortRangeRadioPermissions
 import javax.inject.Singleton
 
 @Module
@@ -39,6 +40,15 @@ object AppModule {
     fun providePermissionState(
         @ApplicationContext app: Context
     ): MutableStateFlow<Boolean> = MutableStateFlow(app.hasLocationPermission)
+
+    @Provides
+    @Singleton
+    @ShortRangeRadioPermissionFlow
+    fun provideBluetoothPermissionState(
+        @ApplicationContext app: Context
+    ): MutableStateFlow<Boolean> = MutableStateFlow(app.hasShortRangeRadioPermissions)
+
+
 
 
     // The shared, refreshable coordinates stream

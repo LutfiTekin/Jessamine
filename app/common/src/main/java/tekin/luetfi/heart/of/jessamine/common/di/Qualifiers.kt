@@ -22,4 +22,8 @@ annotation class ApplicationScope
 annotation class LocationPermissionFlow
 
 @Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ShortRangeRadioPermissionFlow
+
+@Qualifier
 annotation class CurrentLocationFlow

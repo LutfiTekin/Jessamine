@@ -29,6 +29,20 @@ val Context.hasLocationPermission: Boolean
             Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
 
+val Context.hasShortRangeRadioPermissions: Boolean
+    get() {
+        val required = listOf(
+            Manifest.permission.BLUETOOTH_SCAN,
+            Manifest.permission.BLUETOOTH_CONNECT,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.UWB_RANGING
+        )
+        return required.all {
+            ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
+        }
+
+    }
+
 val Context.hasCoarseLocationPermission: Boolean
     get() = ContextCompat
         .checkSelfPermission(

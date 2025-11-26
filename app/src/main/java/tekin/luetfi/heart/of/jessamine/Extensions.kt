@@ -13,7 +13,7 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import tekin.luetfi.heart.of.jessamine.common.util.requestLocationPermission
+import tekin.luetfi.heart.of.jessamine.common.util.requestPermissions
 import tekin.luetfi.simple.map.hasLocationPermission
 
 fun ComponentActivity.installShortcut() {
@@ -58,7 +58,7 @@ fun Activity.enterFullscreen() {
 }
 
 fun ComponentActivity.applyFeatures(){
-    requestLocationPermission()
+    requestPermissions()
     if (hasLocationPermission)
         enterFullscreen()
     installShortcut()

@@ -1,5 +1,6 @@
 package tekin.luetfi.heart.of.jessamine
 
+import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,11 +15,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import tekin.luetfi.heart.of.jessamine.common.data.model.Place
+import tekin.luetfi.heart.of.jessamine.common.di.ShortRangeRadioPermissionFlow
 import tekin.luetfi.heart.of.jessamine.common.di.LocationPermissionFlow
 import tekin.luetfi.heart.of.jessamine.common.ui.LocalConnectivityMonitor
 import tekin.luetfi.heart.of.jessamine.common.ui.viewmodel.EchoesViewModel
 import tekin.luetfi.heart.of.jessamine.common.util.ConnectivityMonitor
-import tekin.luetfi.heart.of.jessamine.common.util.LOCATION_PERMISSION_REQUEST_CODE
+import tekin.luetfi.heart.of.jessamine.common.util.PERMISSION_REQUEST_CODE
 import tekin.luetfi.heart.of.jessamine.ui.screen.EchoesScreen
 import tekin.luetfi.heart.of.jessamine.ui.screen.TrialsScreen
 import tekin.luetfi.heart.of.jessamine.ui.theme.JessamineTheme
@@ -32,6 +34,11 @@ class MainActivity : ComponentActivity() {
     @Inject
     @LocationPermissionFlow
     lateinit var locationPermission: MutableStateFlow<Boolean>
+
+    @Inject
+    @ShortRangeRadioPermissionFlow
+    lateinit var shortRangeRadioPermission: MutableStateFlow<Boolean>
+
 
     @Inject
     lateinit var connectivityMonitor: ConnectivityMonitor
@@ -72,17 +79,38 @@ class MainActivity : ComponentActivity() {
 
     override fun onRequestPermissionsResult(
         requestCode: Int,
-        permissions: Array<out String?>,
+        permissions: Array<out String>,
         grantResults: IntArray,
         deviceId: Int
     ) {
-        val granted = requestCode == LOCATION_PERMISSION_REQUEST_CODE &&
-                grantResults.isNotEmpty() &&
-                grantResults[0] == PackageManager.PERMISSION_GRANTED
+        if (requestCode == PERMISSION_REQUEST_CODE) {
+            // Track individual grants
+            var locationGranted = false
+            var uwbGranted = false
+            var scanGranted = false
+            var connectGranted = false
 
-        locationPermission.value = granted
-        if (granted)
-            applyFeatures()
+            permissions.forEachIndexed { index, permission ->
+                val granted = grantResults.getOrNull(index) == PackageManager.PERMISSION_GRANTED
+                when (permission) {
+                    Manifest.permission.ACCESS_FINE_LOCATION -> locationGranted = granted
+                    Manifest.permission.UWB_RANGING -> uwbGranted = granted
+                    Manifest.permission.BLUETOOTH_SCAN -> scanGranted = granted
+                    Manifest.permission.BLUETOOTH_CONNECT -> connectGranted = granted
+                }
+            }
+
+            // Update your state holders
+            locationPermission.value = locationGranted
+            shortRangeRadioPermission.value = uwbGranted
+                    && scanGranted
+                    && connectGranted
+                    && locationGranted
+
+            if (locationGranted)
+                applyFeatures()
+        }
+
 
         super.onRequestPermissionsResult(requestCode, permissions, grantResults, deviceId)
     }

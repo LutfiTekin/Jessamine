@@ -8,13 +8,14 @@ import okhttp3.Response
 import tekin.luetfi.heart.of.jessamine.common.BuildConfig
 import tekin.luetfi.simple.map.data.model.Coordinates
 import tekin.luetfi.simple.map.hasLocationPermission
+import tekin.luetfi.simple.map.hasShortRangeRadioPermissions
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 const val PLACE = "place"
 const val SPEECH_MARKS = "speechMarks"
-const val LOCATION_PERMISSION_REQUEST_CODE = 6
+const val PERMISSION_REQUEST_CODE = 6
 
 const val DEFAULT_BEAT_DURATION_MILLIS = 800
 
@@ -96,12 +97,18 @@ val fallbackPlaces = listOf(
     "The Forgotten Tunnel"
 )
 
-fun Activity.requestLocationPermission() {
-    if (hasLocationPermission.not()) {
+fun Activity.requestPermissions() {
+    if (hasLocationPermission.not() || hasShortRangeRadioPermissions.not()) {
         ActivityCompat.requestPermissions(
             this,
-            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
-            LOCATION_PERMISSION_REQUEST_CODE
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.UWB_RANGING
+            ),
+            PERMISSION_REQUEST_CODE
         )
     }
 }
