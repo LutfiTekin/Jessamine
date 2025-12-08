@@ -7,8 +7,7 @@ import androidx.media3.exoplayer.ExoPlayer
 
 
 @OptIn(UnstableApi::class)
-fun ExoPlayer.environmentalReverbStereo(): EnvironmentalReverb { // Renamed for clarity
-
+fun ExoPlayer.environmentalReverbStereo(): EnvironmentalReverb {
     // A single EnvironmentalReverb is the correct tool for creating a stereo space.
     // It processes the sound to simulate reflections in a 3D environment,
     // which is inherently a stereo effect.
