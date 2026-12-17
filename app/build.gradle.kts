@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
@@ -13,6 +14,22 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
 }
 
+val appVersionCode = rootProject.extra["appVersionCode"] as Int
+val appEpochSize = rootProject.extra["appEpochSize"] as Int
+val appVersionSuffix = rootProject.extra["appVersionSuffix"] as String
+
+val epoch = appVersionCode / appEpochSize
+val cycle = (appVersionCode % appEpochSize) / 100
+val buildNum = appVersionCode % 100
+val computedVersionName = "$epoch.$cycle.$buildNum.$appVersionSuffix"
+
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
 android {
     namespace = "tekin.luetfi.heart.of.jessamine"
     compileSdk {
@@ -23,14 +40,28 @@ android {
         applicationId = "tekin.luetfi.heart.of.jessamine"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode
+        versionName = computedVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
