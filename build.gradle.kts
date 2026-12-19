@@ -18,6 +18,12 @@ val versionProps = Properties().apply {
 
 val propVersionCode = versionProps.getProperty("APP", "1").trim().toInt()
 val overrideVersionCode = findProperty("appVersionCode")?.toString()?.trim()?.toIntOrNull()
-extra["appVersionCode"] = overrideVersionCode ?: propVersionCode
-extra["appEpochSize"] = versionProps.getProperty("EPOCH_SIZE", "1000").trim().toInt()
-extra["appVersionSuffix"] = versionProps.getProperty("VERSION_NAME_SUFFIX", "dev").trim()
+val resolvedVersionCode = overrideVersionCode ?: propVersionCode
+val resolvedEpochSize = versionProps.getProperty("EPOCH_SIZE", "1000").trim().toInt()
+val dishonoredCodenames = listOf("dunwall", "karnaca", "gristol", "serkonos", "morley", "tyvia", "pandyssia", "void")
+val explicitSuffix = versionProps.getProperty("VERSION_NAME_SUFFIX", "").trim()
+extra["appVersionCode"] = resolvedVersionCode
+extra["appEpochSize"] = resolvedEpochSize
+extra["appVersionSuffix"] = explicitSuffix.ifEmpty {
+    dishonoredCodenames[(resolvedVersionCode / resolvedEpochSize) % dishonoredCodenames.size]
+}
